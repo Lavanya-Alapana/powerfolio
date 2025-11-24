@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,
@@ -10,71 +10,118 @@ import {
   ChatBubbleLeftIcon,
   ShareIcon
 } from "@heroicons/react/24/outline";
+import { useAuth } from '../context/AuthContext';
 
 
 // Mock data - replace with actual API call
-const project = {
-  id: 1,
-  title: 'E-commerce Platform',
-  description: 'A full-stack e-commerce platform built with modern web technologies. This project includes features like user authentication, product catalog, shopping cart, and payment integration.',
-  longDescription: `This e-commerce platform is built with a modern tech stack including React for the frontend, Node.js with Express for the backend, and MongoDB for the database. The application features a responsive design that works seamlessly on both desktop and mobile devices.
-
-Key Features:
-- User authentication and authorization
-- Product catalog with categories and search
-- Shopping cart functionality
-- Secure checkout process with Stripe integration
-- Order history and tracking
-- Admin dashboard for product and order management
-
-The application follows modern development practices including containerization with Docker, CI/CD pipelines, and automated testing.`,
-  tags: ['React', 'Node.js', 'MongoDB', 'Express', 'Redux', 'JWT', 'Stripe'],
-  author: 'Jane Smith',
-  authorAvatar: 'https://randomuser.me/api/portraits/women/44.jpg',
-  date: '2023-10-15',
-  githubUrl: 'https://github.com/username/ecommerce-platform',
-  liveUrl: 'https://ecommerce-demo.example.com',
-  image: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80',
-  images: [
-    'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80',
-    'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80',
-    'https://images.unsplash.com/photo-1601134467661-3d775b99c7b4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374&q=80',
-  ],
-  stats: {
-    stars: 128,
-    watchers: 45,
-    forks: 32,
-  },
-  comments: [
-    {
-      id: 1,
-      author: 'John Doe',
-      avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
-      text: 'This is an amazing project! The code is very clean and well-documented.',
-      date: '2023-10-20',
-    },
-    {
-      id: 2,
-      author: 'Alex Johnson',
-      avatar: 'https://randomuser.me/api/portraits/men/44.jpg',
-      text: 'I really like the UI/UX of this application. Great job!',
-      date: '2023-10-22',
-    },
-  ],
-};
+// Mock data removed
 
 export default function ProjectDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [comment, setComment] = useState('');
+  const [submittingComment, setSubmittingComment] = useState(false);
 
-  const handleCommentSubmit = (e) => {
+  useEffect(() => {
+    const fetchProject = async () => {
+      try {
+        const response = await fetch(`http://localhost:5000/api/projects/${id}`);
+        if (!response.ok) {
+          throw new Error('Project not found');
+        }
+        const data = await response.json();
+
+        // Process data
+        if (data.images && data.images.length > 0) {
+          data.images = data.images.map(img =>
+            img.startsWith('http') ? img : `http://localhost:5000/${img}`
+          );
+        } else {
+          // Fallback image if no images
+          data.images = ['https://via.placeholder.com/800x500?text=No+Image'];
+        }
+
+        // Author handling
+        if (data.user && typeof data.user === 'object') {
+          data.authorName = data.user.name;
+        } else {
+          data.authorName = 'Unknown Author';
+        }
+        data.authorAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(data.authorName)}&background=random`;
+
+        // Stats fallback
+        if (!data.stats) data.stats = { stars: 0, watchers: 0, forks: 0 };
+
+        setProject(data);
+      } catch (err) {
+        console.error('Error fetching project:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProject();
+  }, [id]);
+
+  const handleCommentSubmit = async (e) => {
     e.preventDefault();
-    if (comment.trim()) {
-      console.log('Comment submitted:', comment);
+    if (!comment.trim()) return;
+
+    setSubmittingComment(true);
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login to comment');
+        return;
+      }
+
+      const response = await fetch(`http://localhost:5000/api/projects/comment/${id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': token
+        },
+        body: JSON.stringify({ text: comment })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to post comment');
+      }
+
+      const updatedComments = await response.json();
+      setProject(prev => ({ ...prev, comments: updatedComments }));
       setComment('');
+    } catch (err) {
+      console.error('Error posting comment:', err);
+      alert('Failed to post comment');
+    } finally {
+      setSubmittingComment(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
+        <h2 className="text-2xl font-bold text-slate-900 mb-4">Project not found</h2>
+        <Link to="/projects" className="text-indigo-600 hover:text-indigo-500">
+          Back to Projects
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-slate-50 min-h-screen pt-20">
@@ -158,16 +205,49 @@ export default function ProjectDetail() {
                   alt={project.author}
                 />
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-slate-900">{project.author}</p>
+                  <p className="text-sm font-medium text-slate-900">{project.authorName}</p>
                   <p className="text-xs text-slate-500">Project Lead</p>
                 </div>
               </div>
               <div className="h-8 w-px bg-slate-200"></div>
               <div className="flex gap-4 text-sm text-slate-600">
-                <div className="flex items-center gap-1">
-                  <StarIcon className="h-5 w-5 text-yellow-400" />
-                  <span className="font-medium">{project.stats.stars}</span>
-                </div>
+                <button
+                  onClick={async () => {
+                    try {
+                      const token = localStorage.getItem('token');
+                      if (!token) {
+                        alert('Please login to like this project');
+                        return;
+                      }
+
+                      const response = await fetch(`http://localhost:5000/api/projects/like/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                          'x-auth-token': token
+                        }
+                      });
+
+                      if (response.ok) {
+                        const likes = await response.json();
+                        setProject(prev => ({
+                          ...prev,
+                          likes: likes,
+                          stats: { ...prev.stats, stars: likes.length }
+                        }));
+                      }
+                    } catch (err) {
+                      console.error('Error liking project:', err);
+                    }
+                  }}
+                  className="flex items-center gap-1 hover:text-yellow-500 transition-colors group"
+                >
+                  {project.likes && project.likes.some(like => like.user === user?._id) ? (
+                    <StarIcon className="h-5 w-5 text-yellow-400 fill-yellow-400" />
+                  ) : (
+                    <StarIcon className="h-5 w-5 text-slate-400 group-hover:text-yellow-400" />
+                  )}
+                  <span className="font-medium">{project.likes ? project.likes.length : (project.stats?.stars || 0)}</span>
+                </button>
                 <div className="flex items-center gap-1">
                   <EyeIcon className="h-5 w-5 text-slate-400" />
                   <span className="font-medium">{project.stats.watchers}</span>
@@ -222,7 +302,7 @@ export default function ProjectDetail() {
 
             <section className="border-t border-slate-200 pt-12">
               <div className="flex items-center justify-between mb-8">
-                <h2 className="text-2xl font-bold text-slate-900 font-display">Discussion ({project.comments.length})</h2>
+                <h2 className="text-2xl font-bold text-slate-900 font-display">Discussion ({project.comments?.length || 0})</h2>
               </div>
 
               <form onSubmit={handleCommentSubmit} className="mb-10">
@@ -249,7 +329,7 @@ export default function ProjectDetail() {
                           type="submit"
                           className="inline-flex items-center px-4 py-1.5 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all"
                         >
-                          Post Comment
+                          {submittingComment ? 'Posting...' : 'Post Comment'}
                         </button>
                       </div>
                     </div>
@@ -258,7 +338,7 @@ export default function ProjectDetail() {
               </form>
 
               <div className="space-y-8">
-                {project.comments.map((comment) => (
+                {(project.comments || []).map((comment) => (
                   <div key={comment.id} className="flex gap-4">
                     <img
                       className="h-10 w-10 rounded-full bg-slate-100"
@@ -268,7 +348,7 @@ export default function ProjectDetail() {
                     <div className="flex-1">
                       <div className="bg-slate-50 rounded-2xl px-4 py-3">
                         <div className="flex items-center justify-between mb-1">
-                          <h4 className="text-sm font-bold text-slate-900">{comment.author}</h4>
+                          <h4 className="text-sm font-bold text-slate-900">{comment.name || 'User'}</h4>
                           <span className="text-xs text-slate-500">{new Date(comment.date).toLocaleDateString()}</span>
                         </div>
                         <p className="text-sm text-slate-700">{comment.text}</p>
@@ -326,7 +406,7 @@ export default function ProjectDetail() {
                     className="w-full flex justify-center items-center px-4 py-2.5 border border-slate-300 shadow-sm text-sm font-medium rounded-xl text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all"
                   >
                     <ChatBubbleLeftIcon className="h-4 w-4 mr-2 text-slate-400" />
-                    Contact {project.author.split(' ')[0]}
+                    Contact {project.authorName.split(' ')[0]}
                   </button>
                 </div>
               </div>

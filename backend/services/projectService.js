@@ -1,7 +1,7 @@
 const Project = require('../models/Project');
 
 const getAllProjects = async () => {
-    const projects = await Project.find().sort({ createdAt: -1 });
+    const projects = await Project.find().sort({ createdAt: -1 }).populate('user', 'name');
     return projects;
 };
 
@@ -11,7 +11,7 @@ const getUserProjects = async (userId) => {
 };
 
 const getProjectById = async (projectId) => {
-    const project = await Project.findById(projectId);
+    const project = await Project.findById(projectId).populate('user', 'name').populate('comments.user', 'name');
     if (!project) {
         throw new Error('Project not found');
     }
@@ -105,11 +105,50 @@ const deleteProject = async (userId, projectId) => {
     return { msg: 'Project removed' };
 };
 
+const addComment = async (userId, projectId, commentData) => {
+    const project = await Project.findById(projectId);
+    if (!project) {
+        throw new Error('Project not found');
+    }
+
+    const user = await require('../models/User').findById(userId);
+
+    const newComment = {
+        user: userId,
+        text: commentData.text,
+        name: user.name,
+        avatar: user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random`
+    };
+
+    project.comments.unshift(newComment);
+    await project.save();
+    return project.comments;
+};
+
 module.exports = {
     getAllProjects,
     getUserProjects,
     getProjectById,
     createProject,
     updateProject,
-    deleteProject
+    deleteProject,
+    addComment,
+    likeProject: async (userId, projectId) => {
+        const project = await Project.findById(projectId);
+        if (!project) {
+            throw new Error('Project not found');
+        }
+
+        // Check if project has already been liked
+        if (project.likes.filter(like => like.user.toString() === userId).length > 0) {
+            // Get remove index
+            const removeIndex = project.likes.map(like => like.user.toString()).indexOf(userId);
+            project.likes.splice(removeIndex, 1);
+        } else {
+            project.likes.unshift({ user: userId });
+        }
+
+        await project.save();
+        return project.likes;
+    }
 };

@@ -8,7 +8,8 @@ const config = require('../config/config');
 const generateToken = (user) => {
     const payload = {
         user: {
-            id: user.id
+            id: user.id,
+            role: user.role
         }
     };
 
@@ -72,6 +73,7 @@ const loginUser = async ({ email, password }) => {
             id: user.id,
             name: user.name,
             email: user.email,
+            role: user.role,
             createdAt: user.createdAt
         }
     };

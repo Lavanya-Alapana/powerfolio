@@ -30,14 +30,14 @@ export default function ProjectCard({ project }) {
                 </div>
                 <div className="mt-8 flex items-center gap-x-4 border-t border-slate-100 pt-6">
                     <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-700 font-bold text-sm ring-2 ring-white">
-                        {project.author.name.charAt(0)}
+                        {project.author?.name?.charAt(0) || '?'}
                     </div>
                     <div className="text-sm leading-6">
                         <p className="font-semibold text-slate-900">
                             <span className="absolute inset-0" />
-                            {project.author.name}
+                            {project.author?.name || 'Unknown Author'}
                         </p>
-                        <p className="text-slate-500 text-xs">{project.author.role}</p>
+                        <p className="text-slate-500 text-xs">{project.author?.role || 'Developer'}</p>
                     </div>
                 </div>
             </div>

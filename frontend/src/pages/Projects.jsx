@@ -1,96 +1,59 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MagnifyingGlassIcon, FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import ProjectCard from '../components/projects/ProjectCard';
 
 // Mock data - replace with actual API call
-const projects = [
-  {
-    id: 1,
-    title: 'E-commerce Platform',
-    description: 'A full-stack e-commerce platform with React, Node.js, and MongoDB.',
-    tags: ['React', 'Node.js', 'MongoDB', 'Full Stack'],
-    category: 'Full Stack',
-    author: { name: 'Jane Smith', role: 'Full Stack Developer' },
-    date: 'Oct 15, 2023',
-    datetime: '2023-10-15',
-    href: '/projects/1',
-    githubUrl: '#',
-    liveUrl: '#',
-  },
-  {
-    id: 2,
-    title: 'Task Management App',
-    description: 'A task management application built with React and Firebase.',
-    tags: ['React', 'Firebase', 'Tailwind CSS'],
-    category: 'Web App',
-    author: { name: 'John Doe', role: 'Frontend Developer' },
-    date: 'Nov 02, 2023',
-    datetime: '2023-11-02',
-    href: '/projects/2',
-    githubUrl: '#',
-    liveUrl: '#',
-  },
-  {
-    id: 3,
-    title: 'AI Image Generator',
-    description: 'Generate images using AI with a simple text prompt.',
-    tags: ['Python', 'TensorFlow', 'React', 'AI/ML'],
-    category: 'AI/ML',
-    author: { name: 'Alex Johnson', role: 'ML Engineer' },
-    date: 'Sep 20, 2023',
-    datetime: '2023-09-20',
-    href: '/projects/3',
-    githubUrl: '#',
-    liveUrl: '#',
-  },
-  {
-    id: 4,
-    title: 'Fitness Tracker',
-    description: 'Track your workouts and nutrition with this mobile app.',
-    tags: ['React Native', 'Firebase', 'Redux'],
-    category: 'Mobile App',
-    author: { name: 'Sarah Williams', role: 'Mobile Developer' },
-    date: 'Nov 10, 2023',
-    datetime: '2023-11-10',
-    href: '/projects/4',
-    githubUrl: '#',
-    liveUrl: '#',
-  },
-  {
-    id: 5,
-    title: 'Weather Dashboard',
-    description: 'Real-time weather information with 5-day forecast.',
-    tags: ['JavaScript', 'API', 'CSS'],
-    category: 'Frontend',
-    author: { name: 'Mike Chen', role: 'Frontend Developer' },
-    date: 'Oct 28, 2023',
-    datetime: '2023-10-28',
-    href: '/projects/5',
-    githubUrl: '#',
-    liveUrl: '#',
-  },
-  {
-    id: 6,
-    title: 'Recipe Finder',
-    description: 'Find recipes based on ingredients you have at home.',
-    tags: ['React', 'Node.js', 'MongoDB', 'API'],
-    category: 'Full Stack',
-    author: { name: 'Emily Davis', role: 'Full Stack Developer' },
-    date: 'Nov 15, 2023',
-    datetime: '2023-11-15',
-    href: '/projects/6',
-    githubUrl: '#',
-    liveUrl: '#',
-  },
-];
+// Mock data removed
 
-const allTags = [...new Set(projects.flatMap(project => project.tags))];
+// Tags will be derived from fetched projects
 
 export default function Projects() {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const projectsPerPage = 9;
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/projects');
+        if (!response.ok) {
+          throw new Error('Failed to fetch projects');
+        }
+        const data = await response.json();
+
+        const transformedData = data.map(project => ({
+          ...project,
+          id: project._id,
+          href: `/projects/${project._id}`,
+          author: {
+            name: project.user ? project.user.name : 'Unknown',
+            role: 'Developer'
+          },
+          date: new Date(project.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          datetime: project.createdAt
+        }));
+
+        setProjects(transformedData);
+      } catch (err) {
+        console.error('Error fetching projects:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, []);
+
+  const allTags = [...new Set(projects.flatMap(project => project.tags || []))];
 
   const filteredProjects = projects.filter(project => {
     const matchesSearch = project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -103,6 +66,14 @@ export default function Projects() {
     return matchesSearch && matchesTags;
   });
 
+  // Pagination logic
+  const indexOfLastProject = currentPage * projectsPerPage;
+  const indexOfFirstProject = indexOfLastProject - projectsPerPage;
+  const currentProjects = filteredProjects.slice(indexOfFirstProject, indexOfLastProject);
+  const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
+
+  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
   const toggleTag = (tag) => {
     setSelectedTags(prev =>
       prev.includes(tag)
@@ -110,6 +81,29 @@ export default function Projects() {
         : [...prev, tag]
     );
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
+        <h2 className="text-2xl font-bold text-slate-900 mb-4">Error loading projects</h2>
+        <p className="text-slate-600 mb-4">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
@@ -155,8 +149,8 @@ export default function Projects() {
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`inline-flex items-center px-6 py-3 border-0 ring-1 ring-slate-200 rounded-xl shadow-sm text-sm font-medium transition-all ${showFilters
-                  ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
-                  : 'bg-white text-slate-700 hover:bg-slate-50'
+                ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
+                : 'bg-white text-slate-700 hover:bg-slate-50'
                 }`}
             >
               <FunnelIcon className="h-5 w-5 mr-2" />
@@ -192,8 +186,8 @@ export default function Projects() {
                         key={tag}
                         onClick={() => toggleTag(tag)}
                         className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${selectedTags.includes(tag)
-                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                           }`}
                       >
                         {tag}
@@ -213,7 +207,7 @@ export default function Projects() {
             className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3"
           >
             <AnimatePresence>
-              {filteredProjects.map((project) => (
+              {currentProjects.map((project) => (
                 <ProjectCard key={project.id} project={project} />
               ))}
             </AnimatePresence>
@@ -241,6 +235,40 @@ export default function Projects() {
               Clear all filters
             </button>
           </motion.div>
+        )}
+
+        {/* Pagination */}
+        {filteredProjects.length > projectsPerPage && (
+          <div className="flex justify-center mt-12">
+            <nav className="flex items-center gap-2">
+              <button
+                onClick={() => paginate(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+              {[...Array(totalPages)].map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => paginate(i + 1)}
+                  className={`w-10 h-10 rounded-lg text-sm font-medium transition-colors ${currentPage === i + 1
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:bg-slate-50 border border-slate-200'
+                    }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                onClick={() => paginate(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </nav>
+          </div>
         )}
       </div>
     </div>

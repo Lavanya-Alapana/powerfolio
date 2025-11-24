@@ -11,7 +11,14 @@ import ProjectDetail from './pages/ProjectDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import UserDashboard from './pages/UserDashboard';
+
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminProjects from './pages/admin/AdminProjects';
+
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminLogin from './pages/admin/AdminLogin';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import AdminRoute from './components/auth/AdminRoute';
 import './index.css';
 
 // Create a client
@@ -83,13 +90,40 @@ function AppContent() {
             }
           />
 
+          {/* Admin routes */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/projects"
+            element={
+              <AdminRoute>
+                <AdminProjects />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <AdminRoute>
+                <AdminUsers />
+              </AdminRoute>
+            }
+          />
+
           {/* Catch all route */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <Footer />
       <Toaster position="top-right" />
-    </div>
+    </div >
   );
 }
 

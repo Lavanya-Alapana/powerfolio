@@ -18,9 +18,7 @@ export default function Hero() {
                             transition={{ duration: 0.5 }}
                             className="mb-8 flex justify-center"
                         >
-                            <div className="relative rounded-full px-3 py-1 text-sm leading-6 text-slate-600 ring-1 ring-slate-900/10 hover:ring-slate-900/20 bg-white/50 backdrop-blur-sm">
-                                Announcing our new feature release. <Link to="/projects" className="font-semibold text-indigo-600"><span className="absolute inset-0" aria-hidden="true" />Read more <span aria-hidden="true">&rarr;</span></Link>
-                            </div>
+
                         </motion.div>
                         <motion.h1
                             initial={{ opacity: 0, y: 20 }}

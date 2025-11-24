@@ -25,7 +25,17 @@ const projectSchema = yup.object().shape({
   liveUrl: yup.string().url('Please enter a valid URL'),
   tags: yup.array().min(1, 'Please add at least one tag').max(5, 'Maximum 5 tags allowed'),
   images: yup.array().min(1, 'Please upload at least one image').max(5, 'Maximum 5 images allowed'),
+  category: yup.string().required('Category is required'),
 });
+
+const categories = [
+  'Web Development',
+  'Mobile Development',
+  'UI/UX',
+  'Data Science',
+  'Machine Learning',
+  'Other'
+];
 
 const availableTags = [
   'React', 'Node.js', 'JavaScript', 'TypeScript', 'Python', 'Django', 'Flask',
@@ -73,6 +83,7 @@ export default function SubmitProject() {
     defaultValues: {
       tags: [],
       images: [],
+      category: '',
     },
   });
 
@@ -96,7 +107,8 @@ export default function SubmitProject() {
         githubUrl: data.githubUrl,
         liveUrl: data.liveUrl,
         tags: data.tags,
-        images: data.images
+        images: data.images,
+        category: data.category
       });
 
       setSelectedTags(data.tags || []);
@@ -293,6 +305,52 @@ export default function SubmitProject() {
                 </div>
               </div>
 
+              {/* Category */}
+              <div className="mb-8">
+                <div className="relative">
+                  <label htmlFor="category" className="block text-sm font-medium text-slate-700 mb-2">
+                    Category <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="category"
+                      {...register('category')}
+                      className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.category
+                        ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
+                        : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
+                        } transition-all duration-200 bg-slate-50 focus:bg-white text-slate-900 appearance-none`}
+                    >
+                      <option value="">Select a category</option>
+                      {categories.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+                  <AnimatePresence>
+                    {errors.category && (
+                      <motion.p
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="mt-2 text-sm text-red-600 flex items-center"
+                      >
+                        <svg className="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                        </svg>
+                        {errors.category.message}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+
               {/* Project Title */}
               <div className="mb-8">
                 <div className="relative">
@@ -307,7 +365,7 @@ export default function SubmitProject() {
                       className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.title
                         ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                         : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
-                        } transition-all duration-200 bg-slate-50 focus:bg-white`}
+                        } transition-all duration-200 bg-slate-50 focus:bg-white text-slate-900`}
                       placeholder="My Awesome Project"
                     />
                   </div>
@@ -348,7 +406,7 @@ export default function SubmitProject() {
                       className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.description
                         ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                         : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
-                        } transition-all duration-200 resize-none bg-slate-50 focus:bg-white`}
+                        } transition-all duration-200 resize-none bg-slate-50 focus:bg-white text-slate-900`}
                       placeholder="A brief description of your project..."
                       maxLength={500}
                     />
@@ -387,7 +445,7 @@ export default function SubmitProject() {
                       className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.longDescription
                         ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                         : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
-                        } transition-all duration-200 bg-slate-50 focus:bg-white`}
+                        } transition-all duration-200 bg-slate-50 focus:bg-white text-slate-900`}
                       placeholder="Tell us more about your project. What problem does it solve? What technologies did you use? What challenges did you face?"
                     />
                   </div>
@@ -436,7 +494,7 @@ export default function SubmitProject() {
                         className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.githubUrl
                           ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                           : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
-                          } transition-all duration-200 bg-slate-50 focus:bg-white`}
+                          } transition-all duration-200 bg-slate-50 focus:bg-white text-slate-900`}
                         placeholder="username/repository"
                       />
                     </div>
@@ -469,7 +527,7 @@ export default function SubmitProject() {
                         className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.liveUrl
                           ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                           : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
-                          } transition-all duration-200 bg-slate-50 focus:bg-white`}
+                          } transition-all duration-200 bg-slate-50 focus:bg-white text-slate-900`}
                         placeholder="your-project.vercel.app"
                       />
                     </div>
@@ -540,7 +598,7 @@ export default function SubmitProject() {
                         className={`block w-full px-4 py-3 rounded-xl border-2 ${errors.tags
                           ? 'border-red-300 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                           : 'border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500'
-                          } transition-all duration-200 bg-slate-50 focus:bg-white`}
+                          } transition-all duration-200 bg-slate-50 focus:bg-white text-slate-900`}
                         placeholder="Add a tag (e.g., React, Node.js, UI/UX)"
                         disabled={selectedTags.length >= 5}
                       />

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 
 const navigation = [
+    { name: 'Home', href: '/' },
     { name: 'Projects', href: '/projects' },
 ];
 
@@ -39,8 +40,8 @@ export default function Header() {
     return (
         <header
             className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled || isAuthPage
-                    ? 'bg-white/80 backdrop-blur-md shadow-sm border-b border-slate-200/50'
-                    : 'bg-transparent'
+                ? 'bg-white/80 backdrop-blur-md shadow-sm border-b border-slate-200/50'
+                : 'bg-transparent'
                 }`}
         >
             <nav className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
@@ -82,6 +83,15 @@ export default function Header() {
                             className={`text-sm font-medium leading-6 transition-colors relative group ${scrolled || isAuthPage ? 'text-slate-600 hover:text-indigo-600' : 'text-slate-700 hover:text-indigo-600'}`}
                         >
                             Dashboard
+                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-600 transition-all duration-300 group-hover:w-full"></span>
+                        </Link>
+                    )}
+                    {isAuthenticated && user?.role === 'admin' && (
+                        <Link
+                            to="/admin"
+                            className={`text-sm font-medium leading-6 transition-colors relative group ${scrolled || isAuthPage ? 'text-slate-600 hover:text-indigo-600' : 'text-slate-700 hover:text-indigo-600'}`}
+                        >
+                            Admin
                             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-600 transition-all duration-300 group-hover:w-full"></span>
                         </Link>
                     )}
@@ -181,6 +191,14 @@ export default function Header() {
                                                 className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
                                             >
                                                 Dashboard
+                                            </Link>
+                                        )}
+                                        {isAuthenticated && user?.role === 'admin' && (
+                                            <Link
+                                                to="/admin"
+                                                className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+                                            >
+                                                Admin
                                             </Link>
                                         )}
                                     </div>

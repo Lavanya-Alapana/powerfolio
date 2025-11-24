@@ -29,9 +29,10 @@ mongoose
 
 // Mount routers
 // Mount routers
-app.use('/api/auth', authRoutes);
-app.use('/api/projects', projectRoutes);
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/projects', require('./routes/projects'));
 app.use('/api/upload', require('./routes/upload'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Make uploads folder static
 app.use('/uploads', express.static('uploads'));

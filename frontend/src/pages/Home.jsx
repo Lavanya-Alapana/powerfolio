@@ -64,30 +64,30 @@ export default function Home() {
                   <span className="text-indigo-600">Connect with opportunities.</span>
                 </h2>
                 <p className="mt-6 text-lg leading-8 text-slate-600">
-                  PowerFolio is more than just a portfolio builder. It's a community where developers can share their projects, get feedback, and find new opportunities. Whether you're a student, a freelancer, or a seasoned pro, PowerFolio gives you the tools to stand out.
+                  PowerFolio is a community-driven platform for developers to share projects, get feedback, and find opportunities. We provide the tools you need to stand out.
                 </p>
-                <div className="mt-8 flex gap-4">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                      <span className="font-medium text-slate-900">Beautiful Templates</span>
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 transition-colors">
+                    <div className="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
+                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
                     </div>
-                    <p className="text-sm text-slate-500 pl-10">Choose from a variety of modern, responsive designs.</p>
+                    <div>
+                      <h3 className="font-semibold text-slate-900">Beautiful Templates</h3>
+                      <p className="text-sm text-slate-500 mt-1">Modern, responsive designs ready to use.</p>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                      </div>
-                      <span className="font-medium text-slate-900">Instant Sharing</span>
+                  <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 transition-colors">
+                    <div className="h-10 w-10 rounded-lg bg-purple-600 flex items-center justify-center text-white shrink-0">
+                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
                     </div>
-                    <p className="text-sm text-slate-500 pl-10">Share your work with a single link.</p>
+                    <div>
+                      <h3 className="font-semibold text-slate-900">Instant Sharing</h3>
+                      <p className="text-sm text-slate-500 mt-1">Share your work with a single link.</p>
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -98,8 +98,8 @@ export default function Home() {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="relative"
               >
-                <div className="aspect-[4/3] rounded-2xl bg-slate-100 overflow-hidden shadow-xl ring-1 ring-slate-900/10">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 to-purple-500/10 mix-blend-multiply"></div>
+                <div className="aspect-[4/3] rounded-2xl bg-slate-100 overflow-hidden shadow-2xl ring-1 ring-slate-900/10 transform hover:scale-[1.02] transition-transform duration-500">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 mix-blend-multiply z-10"></div>
                   <img
                     src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-4.0.3&auto=format&fit=crop&w=2072&q=80"
                     alt="Developer working"
@@ -107,8 +107,8 @@ export default function Home() {
                   />
                 </div>
                 {/* Decorative elements */}
-                <div className="absolute -bottom-6 -left-6 -z-10 w-full h-full rounded-2xl bg-indigo-50"></div>
-                <div className="absolute -top-6 -right-6 -z-10 w-full h-full rounded-2xl bg-purple-50"></div>
+                <div className="absolute -bottom-6 -left-6 -z-10 w-full h-full rounded-2xl bg-indigo-50/50 blur-2xl"></div>
+                <div className="absolute -top-6 -right-6 -z-10 w-full h-full rounded-2xl bg-purple-50/50 blur-2xl"></div>
               </motion.div>
             </div>
           </div>
